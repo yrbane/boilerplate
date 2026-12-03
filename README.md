@@ -1,7 +1,7 @@
 # Boilerplate de site
 
 Point de départ d'un site statique : rapide, accessible, sans traceur et sans aucune ressource tierce.
-Version 0.3.0.
+Version 0.4.0.
 
 Aucun outil ni paquet tiers : le site est construit par [`aurora`](https://github.com/yrbane/lunar-aurora),
 l'outil Rust (bibliothèque standard seule) du framework CSS Lunar Aurora, inclus en sous-module git.
@@ -40,8 +40,8 @@ Si le dépôt a été cloné sans ses sous-modules : `git submodule update --ini
 
 ```
 site/site.conf        identité du site : un nouveau site = ce fichier
-site/layouts/         gabarits : default (page courante), error (404), system (500, maintenance, hors-ligne)
-site/partials/        fragments partagés : head, header, footer
+site/layouts/         gabarits : default (page courante), home (accueil), error (404), system (500, maintenance, hors-ligne)
+site/partials/        fragments partagés : head, header, footer, breadcrumb, jsonld-site
 site/pages/           pages (.md, .html) et fichiers copiés tels quels (CSS, JS, icônes, images)
 vendor/lunar-aurora/  framework CSS et outil aurora (sous-module, épinglé sur une version)
 build.sh              construction + contrôles
@@ -59,7 +59,7 @@ Dans l'en-tête d'une page (`clé: valeur` entre deux lignes `---`) :
 | `title` | Titre de la page (obligatoire en pratique : il compose le `<title>`) |
 | `description` | Description pour les moteurs de recherche et le partage (obligatoire) |
 | `template: true` | Autorise les `{{ variables }}` dans le corps d'une page Markdown |
-| `layout` | Gabarit à utiliser (`default` par défaut) |
+| `layout` | Gabarit à utiliser (`default` par défaut ; `home` pour l'accueil) |
 | `sitemap: false` | Exclut la page de `sitemap.xml` |
 
 ## Ce que `build.sh` produit et vérifie
@@ -74,6 +74,16 @@ Dans l'en-tête d'une page (`clé: valeur` entre deux lignes `---`) :
 - La présence de chaque fichier que tout site doit publier.
 - `PRODUCTION=1 ./build.sh` refuse en plus toute valeur d'exemple restante (`À REMPLIR`,
   `example.org`). **À utiliser pour toute mise en ligne.**
+
+## Référencement
+
+- Chaque page porte un `<title>`, une description, une adresse canonique et les balises Open Graph ;
+  le banc d'essai `seo` vérifie que titres et descriptions sont uniques.
+- Le gabarit `default` affiche un fil d'Ariane « Accueil / page » et le décrit en données
+  structurées (`BreadcrumbList`). Il n'a que deux niveaux : un site à rubriques devra l'étendre.
+- Le gabarit `home` décrit le site et son éditeur (`WebSite`, `Organization`) à partir de
+  `site.conf`.
+- Dans un bloc JSON-LD, écrire les variables avec le filtre `json` : `"{{ title | json }}"`.
 
 ## Thème
 
@@ -128,6 +138,7 @@ Chromium installé. Un banc d'essai est une page HTML qui pilote le site dans un
 | `theme` | choix du thème, mémorisation, autre onglet, absence de flash ; joué sous un système clair puis sombre |
 | `pages` | pages système, page 404 à toute adresse et son code, lien d'évitement ; sous Apache, les en-têtes |
 | `offline` | installation du service worker et contenu de son cache |
+| `seo` | métadonnées uniques, adresses canoniques, fil d'Ariane, données structurées fidèles à l'affichage |
 
 Le script arrête ensuite le serveur et vérifie que la page hors-ligne est bien servie.
 
@@ -171,7 +182,6 @@ git -C vendor/lunar-aurora checkout vX.Y.Z
 Cette version en pose la base ; le reste est à venir et **n'est pas encore fourni** :
 
 - configuration pour d'autres serveurs qu'Apache (nginx, Caddy, hébergeurs statiques) ;
-- données structurées JSON-LD, fil d'Ariane ;
 - briques de formulaire, façade pour contenus embarqués, bandeau de consentement (inutile tant qu'il
   n'y a pas de traceur) ;
 - budgets de poids et contrôle des contrastes en CI ;

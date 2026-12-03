@@ -2,6 +2,7 @@
 title: Accueil
 description: Un site statique, rapide, accessible et sans traceur, prêt à recevoir votre contenu.
 template: true
+layout: home
 ---
 # {{ name }}
 

@@ -153,11 +153,35 @@ body {
     }
 }
 
+/* --- Fil d'Ariane ------------------------------------------------------------- */
+.breadcrumb {
+    margin-block-end: var(--la-space-6);
+    color: var(--la-text-secondary);
+    font-size: var(--la-text-sm);
+
+    & ol {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--la-space-2);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    /* Séparateur décoratif : il n'est pas lu, la liste ordonnée porte déjà la hiérarchie. */
+    & li + li::before {
+        content: "/" / "";
+        margin-inline-end: var(--la-space-2);
+    }
+}
+
 /* --- Impression --------------------------------------------------------------- */
 @media print {
     .skip-link,
     .site-header nav,
     .site-footer nav,
+    .breadcrumb,
     .theme-choice { display: none; }
 
     body { display: block; }

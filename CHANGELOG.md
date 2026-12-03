@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 0.4.0 — 2026-12-03 · « Référencement »
+
+- Fil d'Ariane « Accueil / page » sur toutes les pages sauf l'accueil, visible et décrit en données structurées `BreadcrumbList`.
+- Données structurées `WebSite` et `Organization` sur l'accueil, tirées de `site.conf` ; nouveau gabarit `home`.
+- Banc d'essai `seo` (69 vérifications) : titres et descriptions uniques, adresses canoniques, Open Graph, fil d'Ariane, données structurées identiques à ce qui est affiché, pages système hors du plan du site.
+- Lunar Aurora 2.6.0 (variable `site_url`, filtre `json`).
+
 ## 0.3.0 — 2026-12-03 · « Hors-ligne et production »
 
 - Service worker `sw.js` : la page hors-ligne est servie quand le réseau manque. Il ne met en cache que cette page et ce qu'elle affiche, laisse toujours la priorité au réseau, et son cache est remplacé à chaque version du site.
