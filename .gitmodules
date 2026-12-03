@@ -1,0 +1,3 @@
+[submodule "vendor/lunar-aurora"]
+	path = vendor/lunar-aurora
+	url = https://github.com/yrbane/lunar-aurora

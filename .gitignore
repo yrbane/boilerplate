@@ -1,0 +1,15 @@
+# Site construit par ./build.sh
+/public/
+
+# Rust
+target/
+
+# Outils locaux
+.remember/
+.superpowers/
+
+# Éditeurs et système
+.idea/
+.vscode/
+*.swp
+.DS_Store

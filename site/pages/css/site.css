@@ -1,0 +1,126 @@
+/* Habillage du site : uniquement des tokens de Lunar Aurora, aucune valeur de couleur en dur. */
+
+body {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-block-size: 100dvh;
+    margin: 0;
+}
+
+/* --- Lien d'évitement : visible dès qu'il reçoit le focus ----------------- */
+.skip-link {
+    position: absolute;
+    inset-block-start: var(--la-space-2);
+    inset-inline-start: var(--la-space-2);
+    z-index: 10;
+    padding: var(--la-space-2) var(--la-space-4);
+    border-radius: var(--la-radius-md);
+    background: var(--la-surface-1);
+    color: var(--la-text);
+    translate: 0 -300%;
+
+    &:focus { translate: 0; }
+}
+
+/* --- En-tête et pied de page ---------------------------------------------- */
+.site-header,
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--la-space-2) var(--la-space-6);
+    padding-block: var(--la-space-4);
+    /* Zones sûres des écrans à encoche. */
+    padding-inline: max(var(--la-space-4), env(safe-area-inset-left)) max(var(--la-space-4), env(safe-area-inset-right));
+}
+
+.site-header { border-block-end: 1px solid var(--la-border); }
+
+.site-footer {
+    border-block-start: 1px solid var(--la-border);
+    color: var(--la-text-secondary);
+    font-size: var(--la-text-sm);
+}
+
+.site-brand {
+    font-family: var(--la-font-display);
+    font-variation-settings: var(--la-font-display-settings);
+    font-size: var(--la-text-lg);
+    font-weight: var(--la-weight-semibold);
+    color: var(--la-text);
+    text-decoration: none;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--la-space-1) var(--la-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & a {
+        /* Cible tactile confortable. */
+        display: inline-block;
+        padding-block: var(--la-space-2);
+        color: inherit;
+    }
+}
+
+.site-credits { margin: 0; }
+
+:is(.site-brand, .site-nav a, .site-main a):focus-visible {
+    outline: 2px solid var(--la-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--la-radius-sm);
+}
+
+/* --- Contenu ---------------------------------------------------------------- */
+.site-main {
+    inline-size: 100%;
+    /* Longueur de ligne confortable : environ 70 caractères. */
+    max-inline-size: 70ch;
+    margin-inline: auto;
+    padding: var(--la-space-8) var(--la-space-4) var(--la-space-16);
+    line-height: var(--la-leading-relaxed);
+
+    &:focus { outline: none; }
+
+    & > :is(h1, h2, h3) {
+        font-family: var(--la-font-display);
+        font-variation-settings: var(--la-font-display-settings);
+        line-height: var(--la-leading-tight);
+        margin-block: var(--la-space-8) var(--la-space-3);
+        text-wrap: balance;
+    }
+    & > h1 { font-size: clamp(var(--la-text-3xl), 6vw, var(--la-text-5xl)); margin-block-start: 0; }
+    & > h2 { font-size: var(--la-text-2xl); }
+    & > h3 { font-size: var(--la-text-xl); }
+
+    & > :is(p, ul, ol) { margin-block: 0 var(--la-space-4); }
+    & > :is(ul, ol) { padding-inline-start: var(--la-space-6); }
+    & > ul { list-style: disc; }
+    & > ol { list-style: decimal; }
+    & li + li { margin-block-start: var(--la-space-1); }
+
+    /* Les liens du texte restent soulignés : la couleur seule ne suffit pas. */
+    & a:not([class]) {
+        color: var(--la-primary);
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+    }
+}
+
+/* --- Impression --------------------------------------------------------------- */
+@media print {
+    .skip-link,
+    .site-header nav,
+    .site-footer nav { display: none; }
+
+    body { display: block; }
+    .site-main { max-inline-size: none; padding: 0; }
+
+    /* L'adresse d'un lien externe n'est lisible sur papier que si elle est écrite. */
+    .site-main a[href^="http"]::after { content: " (" attr(href) ")"; }
+}

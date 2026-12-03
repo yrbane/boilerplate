@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<!-- Une page d'erreur est servie à n'importe quelle adresse : ses liens partent de la racine du site. -->
+<base href="{{ base_path }}">
+{{> head }}
+<meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip-link" href="{{ url }}#contenu">Aller au contenu</a>
+{{> header }}
+<main id="contenu" class="site-main" tabindex="-1">
+{{ content }}
+</main>
+{{> footer }}
+</body>
+</html>

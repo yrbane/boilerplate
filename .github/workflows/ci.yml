@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Construction et contrôle du site
+    runs-on: ubuntu-latest
+    steps:
+      # Seule action utilisée ; épinglée par SHA (v6.1.0).
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          submodules: true
+      # Construit l'outil aurora, le site, puis contrôle liens, ancres, tiers et bases des pages.
+      - name: Build et contrôles
+        run: ./build.sh

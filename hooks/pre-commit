@@ -1,0 +1,4 @@
+#!/bin/sh
+# Rien ne part cassé : le site doit se construire et passer les contrôles avant chaque commit.
+# Activation : git config core.hooksPath hooks
+exec "$(git rev-parse --show-toplevel)/build.sh"
