@@ -32,6 +32,10 @@ Si vous choisissez un thème clair ou sombre dans le pied de page, ce choix est 
 votre navigateur pour être retrouvé à la prochaine visite. Il n'est transmis à personne. Pour
 l'effacer, choisissez « Système ».
 
+Votre navigateur garde aussi une copie de la page « Hors connexion » et de sa mise en forme, pour
+pouvoir vous l'afficher quand le réseau manque. Cette copie ne contient rien qui vous concerne ;
+elle s'efface avec les données de site de votre navigateur.
+
 ## Vos droits
 
 Le règlement général sur la protection des données (RGPD) vous donne un droit d'accès, de

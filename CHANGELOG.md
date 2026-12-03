@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 0.3.0 — 2026-12-03 · « Hors-ligne et production »
+
+- Service worker `sw.js` : la page hors-ligne est servie quand le réseau manque. Il ne met en cache que cette page et ce qu'elle affiche, laisse toujours la priorité au réseau, et son cache est remplacé à chaque version du site.
+- `deploy/apache.conf` : pages système servies avec leur code (404, 500, 503), mode maintenance par fichier témoin, en-têtes de sécurité (HSTS, CSP stricte sans `unsafe-inline`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, CORP), fichiers cachés refusés, cache.
+- Le lien d'évitement de la page 404 déplace le focus sans quitter l'adresse demandée.
+- Lunar Aurora 2.5.0 : `aurora serve` répond par `404.html` aux adresses inconnues.
+- Tests de bout en bout étendus : absence de flash mesurée par une sonde placée juste après le script du thème, thème joué sous un système clair puis sombre, page 404 et son code, service worker, puis page hors-ligne une fois le serveur arrêté. `E2E_SERVER=apache` rejoue le tout derrière Apache et échoue si la CSP bloque une ressource.
+- Les bancs d'essai tournent en temps réel (plus de temps virtuel) et leurs scripts sont des fichiers séparés, compatibles avec la CSP.
+
 ## 0.2.0 — 2026-12-03 · « Thème et pages système »
 
 - Choix du thème dans le pied de page : système, clair ou sombre. Le choix est appliqué avant le premier affichage (pas de flash), mémorisé dans `localStorage`, effacé au retour à « Système », suivi d'un onglet à l'autre, et la couleur de la barre du navigateur s'y accorde.

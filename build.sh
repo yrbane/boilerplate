@@ -77,13 +77,16 @@ cat > "$OUT/manifest.webmanifest" <<EOF
 }
 EOF
 
+# Le cache du service worker porte la version du site : chaque version remplace le précédent.
+sed "s/__VERSION__/$(conf version)/" "$SRC/pages/sw.js" > "$OUT/sw.js"
+
 # --- Contrôles ---
 "$AURORA" check "$OUT"
 
 # Ce que tout site doit publier (docs/frontend-checklist.md).
 for required in \
     index.html 404.html 500.html maintenance.html hors-ligne.html \
-    mentions-legales.html confidentialite.html accessibilite.html js/theme-init.js js/theme.js \
+    mentions-legales.html confidentialite.html accessibilite.html js/theme-init.js js/theme.js js/offline.js js/skip-link.js sw.js \
     sitemap.xml robots.txt .well-known/security.txt manifest.webmanifest \
     favicon.svg favicon.ico icons/apple-touch-icon.png icons/icon-192.png icons/icon-512.png \
     images/partage.png css/site.css \

@@ -1,7 +1,7 @@
 # Boilerplate de site
 
 Point de départ d'un site statique : rapide, accessible, sans traceur et sans aucune ressource tierce.
-Version 0.2.0.
+Version 0.3.0.
 
 Aucun outil ni paquet tiers : le site est construit par [`aurora`](https://github.com/yrbane/lunar-aurora),
 l'outil Rust (bibliothèque standard seule) du framework CSS Lunar Aurora, inclus en sous-module git.
@@ -46,7 +46,8 @@ site/pages/           pages (.md, .html) et fichiers copiés tels quels (CSS, JS
 vendor/lunar-aurora/  framework CSS et outil aurora (sous-module, épinglé sur une version)
 build.sh              construction + contrôles
 hooks/pre-commit      lance build.sh avant chaque commit
-tests/e2e.sh          tests de bout en bout ; un banc d'essai par fichier de tests/e2e/
+tests/e2e.sh          tests de bout en bout ; un banc d'essai par page de tests/e2e/
+deploy/apache.conf    règles de production pour Apache : codes HTTP, en-têtes de sécurité, maintenance
 public/               site construit (ignoré par git)
 docs/                 référentiel et checklist dont le boilerplate découle
 ```
@@ -91,12 +92,30 @@ Le thème suit le réglage du système. Le pied de page propose un choix « Syst
 | `404.html` | `error` | avec le code 404, pour toute adresse inconnue |
 | `500.html` | `system` | avec le code 500, en cas d'erreur du serveur |
 | `maintenance.html` | `system` | avec le code 503 et un en-tête `Retry-After`, pendant une maintenance |
-| `hors-ligne.html` | `system` | par un service worker (non fourni), quand le réseau manque |
+| `hors-ligne.html` | `system` | par le service worker `sw.js`, quand le réseau manque |
 
 Ces pages sont servies à n'importe quelle adresse : elles contiennent `<base href>` réglé sur
 `base_path`. Celles du gabarit `system` n'ont ni menu ni liens légaux, puisque le reste du site est
 alors injoignable. Elles dépendent encore de la feuille de style du site ; si elle est injoignable
 aussi, la page reste lisible, sans mise en forme.
+
+Le lien d'évitement de la page 404 déplace le focus sans quitter l'adresse demandée
+(`js/skip-link.js`) ; sans JavaScript, il mène au contenu de `404.html`.
+
+`aurora serve` répond lui aussi par `404.html`, avec le code 404, aux adresses inconnues.
+
+## Hors-ligne
+
+`sw.js` est un service worker minimal, enregistré par `js/offline.js` :
+
+- à l'installation, il met de côté la page hors-ligne et ce qu'elle affiche (feuilles de style,
+  scripts du thème, police, favicon) — aucune page du site, rien de personnel ;
+- le réseau reste toujours prioritaire ; le cache ne sert que si une requête échoue, et une
+  navigation qui échoue reçoit la page hors-ligne ;
+- le cache porte la version du site (`build.sh` l'inscrit dans `sw.js`) : chaque version supprime
+  le cache de la précédente.
+
+Le site ne devient pas consultable hors connexion : seule la page d'explication l'est.
 
 ## Tests
 
@@ -104,11 +123,37 @@ aussi, la page reste lisible, sans mise en forme.
 Chromium installé. Un banc d'essai est une page HTML qui pilote le site dans un cadre et écrit
 `PASS` ou `FAIL` dans son titre : aucun outil de test tiers.
 
+| Banc | Ce qu'il vérifie |
+|---|---|
+| `theme` | choix du thème, mémorisation, autre onglet, absence de flash ; joué sous un système clair puis sombre |
+| `pages` | pages système, page 404 à toute adresse et son code, lien d'évitement ; sous Apache, les en-têtes |
+| `offline` | installation du service worker et contenu de son cache |
+
+Le script arrête ensuite le serveur et vérifie que la page hors-ligne est bien servie.
+
+`E2E_SERVER=apache tests/e2e.sh` rejoue le tout derrière Apache avec `deploy/apache.conf` : il
+échoue si la CSP bloque la moindre ressource, et vérifie le mode maintenance. Ce mode suppose les
+chemins de modules d'Arch Linux (`E2E_APACHE_ROOT` pour un autre système) ; il ne tourne pas en CI.
+
+Les bancs passent aussi dans Firefox, ouverts à la main :
+`firefox http://127.0.0.1:3000/__e2e__/theme.html?scheme=light` sur une copie du site contenant
+`tests/e2e/` sous `__e2e__/`. Le nombre de vérifications réussies s'affiche sous le cadre.
+
 ## Déploiement
 
 `public/` est un site statique complet, à servir à la racine du domaine (ou dans le sous-dossier
-indiqué par `base_path`). Le serveur doit être réglé pour renvoyer les pages système avec leur code
-(voir « Pages système ») : ce réglage dépend de l'hébergeur et n'est pas fourni.
+indiqué par `base_path`). Le serveur doit renvoyer les pages système avec leur code (voir « Pages
+système ») et les en-têtes de sécurité.
+
+Pour Apache 2.4, [`deploy/apache.conf`](deploy/apache.conf) fait les deux : codes 404, 500 et 503,
+HSTS, Content-Security-Policy stricte (`default-src 'self'`, sans `unsafe-inline`),
+`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP, CORP, refus des fichiers
+cachés, cache. Pour passer en maintenance, créer un fichier `.maintenance` à la racine du site ;
+le supprimer pour en sortir. Pour un autre serveur, ce fichier sert de référence : rien d'autre
+n'est fourni.
+
+La CSP interdit tout script et tout style en ligne : le site n'en contient aucun, et les tests
+sous Apache le garantissent.
 
 `security.txt` expire un an après la construction : reconstruire et redéployer au moins une fois par an.
 
@@ -125,14 +170,13 @@ git -C vendor/lunar-aurora checkout vX.Y.Z
 [`docs/frontend-checklist.md`](docs/frontend-checklist.md) liste tout ce que le socle doit contenir.
 Cette version en pose la base ; le reste est à venir et **n'est pas encore fourni** :
 
-- service worker (la page hors-ligne existe, rien ne la sert encore) ;
-- en-têtes de sécurité (CSP, HSTS…) : ils dépendent de l'hébergeur, aucun fichier de configuration
-  n'est fourni ;
+- configuration pour d'autres serveurs qu'Apache (nginx, Caddy, hébergeurs statiques) ;
 - données structurées JSON-LD, fil d'Ariane ;
 - briques de formulaire, façade pour contenus embarqués, bandeau de consentement (inutile tant qu'il
   n'y a pas de traceur) ;
 - budgets de poids et contrôle des contrastes en CI ;
 - environnement de préproduction non indexé.
 
-L'accessibilité n'a fait l'objet d'aucun audit ni test au lecteur d'écran : la déclaration fournie
+Le site n'a pas été essayé dans un navigateur WebKit (Safari). L'accessibilité n'a fait l'objet
+d'aucun audit ni test au lecteur d'écran : la déclaration fournie
 indique « non conforme », comme l'exige le RGAA en l'absence d'audit.
