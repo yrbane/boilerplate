@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 0.6.0 — 2026-12-03 · « Contrastes »
+
+- Banc d'essai `contrast` : mesure dans le navigateur le contraste de chaque texte de chaque page (plan du site et pages système), sous les thèmes clair et sombre, et exige le niveau AA des WCAG. Limites : état au repos seulement, texte seulement, et un texte sur image ou dégradé est refusé.
+- Lunar Aurora 2.7.0, qui corrige les défauts trouvés par ce banc : liens à 4,1 pour 1 en thème clair, bouton de la page 404 à 4,1 pour 1 en clair et 3,2 pour 1 en sombre. En thème sombre, le bouton primaire porte désormais un texte noir.
+
 ## 0.5.0 — 2026-12-03 · « Budgets et préproduction »
 
 - Budgets de poids contrôlés par `build.sh`, donc en CI : JavaScript ≤ 100 Ko compressé, page ≤ 1 Mo transféré (HTML, styles, scripts, polices ; images non comptées). Limites réglables par `BUDGET_JS` et `BUDGET_PAGE`.

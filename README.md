@@ -1,7 +1,7 @@
 # Boilerplate de site
 
 Point de départ d'un site statique : rapide, accessible, sans traceur et sans aucune ressource tierce.
-Version 0.5.0.
+Version 0.6.0.
 
 Aucun outil ni paquet tiers : le site est construit par [`aurora`](https://github.com/yrbane/lunar-aurora),
 l'outil Rust (bibliothèque standard seule) du framework CSS Lunar Aurora, inclus en sous-module git.
@@ -154,8 +154,14 @@ Chromium installé. Un banc d'essai est une page HTML qui pilote le site dans un
 | `pages` | pages système, page 404 à toute adresse et son code, lien d'évitement ; sous Apache, les en-têtes |
 | `offline` | installation du service worker et contenu de son cache |
 | `seo` | métadonnées uniques, adresses canoniques, fil d'Ariane, données structurées fidèles à l'affichage |
+| `contrast` | contraste de chaque texte de chaque page, sous les deux thèmes : niveau AA des WCAG (4,5 pour 1 ; 3 pour 1 pour un grand texte) |
 
 Le script arrête ensuite le serveur et vérifie que la page hors-ligne est bien servie.
+
+Le banc `contrast` mesure les couleurs calculées par le navigateur, sur toutes les pages du plan
+du site et les pages système : une page ajoutée est mesurée sans rien déclarer. Il ne voit que
+l'état au repos (ni survol, ni focus, ni champ désactivé), ne mesure pas les bordures ni les
+icônes, et refuse un texte posé sur une image ou un dégradé, faute de pouvoir le mesurer.
 
 `E2E_SERVER=apache tests/e2e.sh` rejoue le tout derrière Apache avec `deploy/apache.conf` : il
 échoue si la CSP bloque la moindre ressource, et vérifie le mode maintenance. Ce mode suppose les
@@ -199,7 +205,7 @@ Cette version en pose la base ; le reste est à venir et **n'est pas encore four
 - configuration pour d'autres serveurs qu'Apache (nginx, Caddy, hébergeurs statiques) ;
 - briques de formulaire, façade pour contenus embarqués, bandeau de consentement (inutile tant qu'il
   n'y a pas de traceur) ;
-- contrôle automatique des contrastes ;
+- contraste des états de survol et de focus, et des éléments non textuels ;
 - poids des images dans le budget de page.
 
 Le site n'a pas été essayé dans un navigateur WebKit (Safari). L'accessibilité n'a fait l'objet
