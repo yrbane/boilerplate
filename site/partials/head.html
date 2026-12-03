@@ -3,8 +3,11 @@
 <title>{{ title }} — {{ name }}</title>
 <meta name="description" content="{{ description }}">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="{{ theme_color_light }}" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="{{ theme_color_dark }}" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="{{ theme_color_light }}" media="(prefers-color-scheme: light)" data-scheme="light">
+<meta name="theme-color" content="{{ theme_color_dark }}" media="(prefers-color-scheme: dark)" data-scheme="dark">
+<!-- Bloquant et placé avant les feuilles de style : le thème choisi s'applique sans flash. -->
+<script src="{{ root }}js/theme-init.js"></script>
+<script type="module" src="{{ root }}js/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ name }}">
 <meta property="og:title" content="{{ title }}">

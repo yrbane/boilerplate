@@ -28,6 +28,10 @@ depuis un autre site. Vous pouvez le consulter sans laisser de trace chez un tie
 Le site ne dépose aucun cookie et n'utilise aucun traceur. C'est pourquoi aucun bandeau de
 consentement ne vous est présenté.
 
+Si vous choisissez un thème clair ou sombre dans le pied de page, ce choix est enregistré dans
+votre navigateur pour être retrouvé à la prochaine visite. Il n'est transmis à personne. Pour
+l'effacer, choisissez « Système ».
+
 ## Vos droits
 
 Le règlement général sur la protection des données (RGPD) vous donne un droit d'accès, de

@@ -70,6 +70,47 @@ body {
 
 .site-credits { margin: 0; }
 
+/* --- Sélecteur de thème ------------------------------------------------------ */
+.theme-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--la-space-1) var(--la-space-4);
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    &[hidden] { display: none; }
+
+    & legend {
+        /* Dans un fieldset en flex, la légende sort du flux : elle revient sur la ligne. */
+        float: inline-start;
+        padding: 0;
+        margin-inline-end: var(--la-space-4);
+    }
+
+    & label {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--la-space-2);
+        /* Cible tactile confortable. */
+        padding-block: var(--la-space-2);
+        cursor: pointer;
+    }
+
+    & input {
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+        margin: 0;
+        accent-color: var(--la-primary);
+    }
+
+    & input:focus-visible {
+        outline: 2px solid var(--la-border-focus);
+        outline-offset: 2px;
+    }
+}
+
 :is(.site-brand, .site-nav a, .site-main a):focus-visible {
     outline: 2px solid var(--la-border-focus);
     outline-offset: 2px;
@@ -116,7 +157,8 @@ body {
 @media print {
     .skip-link,
     .site-header nav,
-    .site-footer nav { display: none; }
+    .site-footer nav,
+    .theme-choice { display: none; }
 
     body { display: block; }
     .site-main { max-inline-size: none; padding: 0; }

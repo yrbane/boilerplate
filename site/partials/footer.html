@@ -6,5 +6,12 @@
             <li><a href="{{ root }}accessibilite.html">Accessibilité : non conforme</a></li>
         </ul>
     </nav>
+    <!-- Masqué sans JavaScript : js/theme.js le révèle. -->
+    <fieldset class="theme-choice" data-theme-choice hidden>
+        <legend>Thème</legend>
+        <label><input type="radio" name="theme" value="system" checked> Système</label>
+        <label><input type="radio" name="theme" value="light"> Clair</label>
+        <label><input type="radio" name="theme" value="dark"> Sombre</label>
+    </fieldset>
     <p class="site-credits">{{ name }} · version {{ version }}</p>
 </footer>

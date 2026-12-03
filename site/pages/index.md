@@ -12,7 +12,7 @@ Cette page est le point de départ du boilerplate. Remplacez ce texte par votre 
 
 ## Ce qui est fourni
 
-- Un thème clair et un thème sombre, qui suivent le réglage du système.
+- Un thème clair et un thème sombre, qui suivent le réglage du système ou votre choix.
 - Des pages légales à compléter : mentions légales, confidentialité, accessibilité.
 - Aucune requête vers un tiers : feuilles de style et polices sont servies par le site.
 - Un contrôle automatique des liens, des images et des bases de chaque page.

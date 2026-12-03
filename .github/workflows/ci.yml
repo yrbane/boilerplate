@@ -20,3 +20,6 @@ jobs:
       # Construit l'outil aurora, le site, puis contrôle liens, ancres, tiers et bases des pages.
       - name: Build et contrôles
         run: ./build.sh
+      # Pilote le Chrome de la machine sur les bancs d'essai de tests/e2e/.
+      - name: Tests de bout en bout
+        run: tests/e2e.sh

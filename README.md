@@ -1,7 +1,7 @@
 # Boilerplate de site
 
 Point de départ d'un site statique : rapide, accessible, sans traceur et sans aucune ressource tierce.
-Version 0.1.0.
+Version 0.2.0.
 
 Aucun outil ni paquet tiers : le site est construit par [`aurora`](https://github.com/yrbane/lunar-aurora),
 l'outil Rust (bibliothèque standard seule) du framework CSS Lunar Aurora, inclus en sous-module git.
@@ -9,6 +9,7 @@ l'outil Rust (bibliothèque standard seule) du framework CSS Lunar Aurora, inclu
 ## Prérequis
 
 - `git`, un shell POSIX, et `cargo` (Rust 1.96 ou plus récent).
+- Chromium (ou Chrome) pour les tests de bout en bout.
 
 ## Démarrer
 
@@ -17,6 +18,7 @@ git clone --recurse-submodules <adresse-du-dépôt> mon-site
 cd mon-site
 git config core.hooksPath hooks   # active le contrôle avant chaque commit
 ./build.sh                        # construit public/ et le contrôle
+tests/e2e.sh                      # tests de bout en bout dans Chromium
 vendor/lunar-aurora/target/release/aurora serve public   # http://127.0.0.1:3000
 ```
 
@@ -38,12 +40,13 @@ Si le dépôt a été cloné sans ses sous-modules : `git submodule update --ini
 
 ```
 site/site.conf        identité du site : un nouveau site = ce fichier
-site/layouts/         gabarits (default : page courante ; error : page servie à toute adresse)
+site/layouts/         gabarits : default (page courante), error (404), system (500, maintenance, hors-ligne)
 site/partials/        fragments partagés : head, header, footer
-site/pages/           pages (.md, .html) et fichiers copiés tels quels (CSS, icônes, images)
+site/pages/           pages (.md, .html) et fichiers copiés tels quels (CSS, JS, icônes, images)
 vendor/lunar-aurora/  framework CSS et outil aurora (sous-module, épinglé sur une version)
 build.sh              construction + contrôles
 hooks/pre-commit      lance build.sh avant chaque commit
+tests/e2e.sh          tests de bout en bout ; un banc d'essai par fichier de tests/e2e/
 public/               site construit (ignoré par git)
 docs/                 référentiel et checklist dont le boilerplate découle
 ```
@@ -71,11 +74,41 @@ Dans l'en-tête d'une page (`clé: valeur` entre deux lignes `---`) :
 - `PRODUCTION=1 ./build.sh` refuse en plus toute valeur d'exemple restante (`À REMPLIR`,
   `example.org`). **À utiliser pour toute mise en ligne.**
 
+## Thème
+
+Le thème suit le réglage du système. Le pied de page propose un choix « Système / Clair / Sombre » :
+
+- `js/theme-init.js`, bloquant et minuscule, applique le choix avant le premier affichage (pas de
+  flash) et ajuste la couleur de la barre du navigateur ;
+- `js/theme.js` (module) gère le sélecteur, masqué tant que JavaScript n'est pas disponible ;
+- le choix est gardé dans `localStorage` (clé `theme`) ; revenir à « Système » efface cette clé. C'est
+  le seul stockage du site, et il ne quitte pas le navigateur.
+
+## Pages système
+
+| Page | Gabarit | À servir |
+|---|---|---|
+| `404.html` | `error` | avec le code 404, pour toute adresse inconnue |
+| `500.html` | `system` | avec le code 500, en cas d'erreur du serveur |
+| `maintenance.html` | `system` | avec le code 503 et un en-tête `Retry-After`, pendant une maintenance |
+| `hors-ligne.html` | `system` | par un service worker (non fourni), quand le réseau manque |
+
+Ces pages sont servies à n'importe quelle adresse : elles contiennent `<base href>` réglé sur
+`base_path`. Celles du gabarit `system` n'ont ni menu ni liens légaux, puisque le reste du site est
+alors injoignable. Elles dépendent encore de la feuille de style du site ; si elle est injoignable
+aussi, la page reste lisible, sans mise en forme.
+
+## Tests
+
+`tests/e2e.sh` sert une copie de `public/` et ouvre chaque banc d'essai de `tests/e2e/` dans le
+Chromium installé. Un banc d'essai est une page HTML qui pilote le site dans un cadre et écrit
+`PASS` ou `FAIL` dans son titre : aucun outil de test tiers.
+
 ## Déploiement
 
 `public/` est un site statique complet, à servir à la racine du domaine (ou dans le sous-dossier
-indiqué par `base_path`). Le serveur doit renvoyer `404.html` avec le code 404 pour toute adresse
-inconnue.
+indiqué par `base_path`). Le serveur doit être réglé pour renvoyer les pages système avec leur code
+(voir « Pages système ») : ce réglage dépend de l'hébergeur et n'est pas fourni.
 
 `security.txt` expire un an après la construction : reconstruire et redéployer au moins une fois par an.
 
@@ -92,14 +125,13 @@ git -C vendor/lunar-aurora checkout vX.Y.Z
 [`docs/frontend-checklist.md`](docs/frontend-checklist.md) liste tout ce que le socle doit contenir.
 Cette version en pose la base ; le reste est à venir et **n'est pas encore fourni** :
 
-- bascule manuelle de thème (le thème suit aujourd'hui le réglage du système) ;
-- pages 500, maintenance et hors-ligne ;
+- service worker (la page hors-ligne existe, rien ne la sert encore) ;
 - en-têtes de sécurité (CSP, HSTS…) : ils dépendent de l'hébergeur, aucun fichier de configuration
   n'est fourni ;
 - données structurées JSON-LD, fil d'Ariane ;
 - briques de formulaire, façade pour contenus embarqués, bandeau de consentement (inutile tant qu'il
   n'y a pas de traceur) ;
-- budgets de poids, contrôle des contrastes et tests E2E en CI ;
+- budgets de poids et contrôle des contrastes en CI ;
 - environnement de préproduction non indexé.
 
 L'accessibilité n'a fait l'objet d'aucun audit ni test au lecteur d'écran : la déclaration fournie

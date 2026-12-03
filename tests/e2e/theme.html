@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>RUNNING</title>
+</head>
+<body>
+<!-- Banc d'essai : pilote les pages du site dans un cadre de même origine.
+     Lancé par tests/e2e.sh, qui lit le <title> final (PASS ou FAIL). -->
+<iframe id="frame" title="Page testée" width="800" height="600"></iframe>
+<pre id="log"></pre>
+<script type="module">
+const frame = document.getElementById('frame');
+const failures = [];
+let checks = 0;
+
+/** Charge une page du site dans le cadre et attend la fin du chargement. */
+const open = (path) => new Promise((resolve) => {
+    frame.addEventListener('load', () => resolve(frame.contentDocument), { once: true });
+    frame.src = `../${path}?t=${checks}-${Math.random()}`;
+});
+
+/** Compare une valeur obtenue à la valeur attendue. */
+const equal = (label, actual, expected) => {
+    checks += 1;
+    if (actual !== expected) {
+        failures.push(`${label} : attendu ${JSON.stringify(expected)}, obtenu ${JSON.stringify(actual)}`);
+    }
+};
+
+/** Choix de thème coché dans la page. */
+const checked = (doc) => doc.querySelector('[data-theme-choice] input:checked')?.value;
+/** Attribut `media` de la balise theme-color d'un thème. */
+const media = (doc, scheme) => doc.querySelector(`meta[name="theme-color"][data-scheme="${scheme}"]`)?.media;
+/** Coche un choix de thème, comme le ferait un clic. */
+const choose = (doc, value) => doc.querySelector(`[data-theme-choice] input[value="${value}"]`).click();
+
+try {
+    localStorage.clear();
+
+    // --- Sans préférence enregistrée : le thème suit le système ---
+    let doc = await open('index.html');
+    equal('sans préférence, pas de data-theme', doc.documentElement.getAttribute('data-theme'), null);
+    equal('le sélecteur est révélé par le script', doc.querySelector('[data-theme-choice]')?.hidden, false);
+    equal('« Système » est coché', checked(doc), 'system');
+    equal('theme-color clair suit le système', media(doc, 'light'), '(prefers-color-scheme: light)');
+
+    // Le script d'initialisation doit s'exécuter avant le premier affichage.
+    const init = doc.querySelector('head script[src$="js/theme-init.js"]');
+    equal('script d\'initialisation dans <head>', init !== null, true);
+    equal('script d\'initialisation bloquant', Boolean(init?.async || init?.defer || init?.type === 'module'), false);
+
+    // --- Choix « Sombre » ---
+    choose(doc, 'dark');
+    equal('sombre : data-theme', doc.documentElement.getAttribute('data-theme'), 'dark');
+    equal('sombre : color-scheme calculé', frame.contentWindow.getComputedStyle(doc.documentElement).colorScheme, 'dark');
+    equal('sombre : mémorisé', localStorage.getItem('theme'), 'dark');
+    equal('sombre : theme-color sombre actif', media(doc, 'dark'), 'all');
+    equal('sombre : theme-color clair inactif', media(doc, 'light'), 'not all');
+
+    // --- Le choix survit au rechargement et s'applique aux autres pages ---
+    doc = await open('mentions-legales.html');
+    equal('autre page : data-theme', doc.documentElement.getAttribute('data-theme'), 'dark');
+    equal('autre page : « Sombre » est coché', checked(doc), 'dark');
+    doc = await open('404.html');
+    equal('page 404 : data-theme', doc.documentElement.getAttribute('data-theme'), 'dark');
+    equal('page 404 : sélecteur présent', checked(doc), 'dark');
+
+    // --- Choix « Clair » ---
+    choose(doc, 'light');
+    equal('clair : data-theme', doc.documentElement.getAttribute('data-theme'), 'light');
+    equal('clair : mémorisé', localStorage.getItem('theme'), 'light');
+
+    // --- Retour à « Système » : la préférence est effacée ---
+    choose(doc, 'system');
+    equal('système : pas de data-theme', doc.documentElement.getAttribute('data-theme'), null);
+    equal('système : rien en mémoire', localStorage.getItem('theme'), null);
+    equal('système : theme-color sombre suit le système', media(doc, 'dark'), '(prefers-color-scheme: dark)');
+
+    // --- Une valeur inconnue en mémoire est ignorée ---
+    localStorage.setItem('theme', 'rose');
+    doc = await open('index.html');
+    equal('valeur inconnue : pas de data-theme', doc.documentElement.getAttribute('data-theme'), null);
+    equal('valeur inconnue : « Système » est coché', checked(doc), 'system');
+
+    // --- Un changement fait dans un autre onglet est suivi ---
+    localStorage.setItem('theme', 'dark');
+    frame.contentWindow.dispatchEvent(new StorageEvent('storage', { key: 'theme', newValue: 'dark' }));
+    equal('autre onglet : data-theme', doc.documentElement.getAttribute('data-theme'), 'dark');
+    equal('autre onglet : « Sombre » est coché', checked(doc), 'dark');
+    localStorage.clear();
+
+    // --- Pages système : servies à n'importe quelle adresse, sans lien vers le reste du site ---
+    for (const page of ['500.html', 'maintenance.html', 'hors-ligne.html']) {
+        doc = await open(page);
+        equal(`${page} : un seul titre principal`, doc.querySelectorAll('h1').length, 1);
+        equal(`${page} : non indexée`, doc.querySelector('meta[name="robots"]')?.content, 'noindex');
+        equal(`${page} : liens depuis la racine`, doc.querySelector('base')?.getAttribute('href'), '/');
+        equal(`${page} : feuille de style chargée`, frame.contentWindow.getComputedStyle(doc.body).display, 'grid');
+        equal(`${page} : aucune navigation`, doc.querySelectorAll('nav').length, 0);
+        equal(`${page} : zone de contenu`, doc.querySelectorAll('main#contenu').length, 1);
+    }
+} catch (error) {
+    failures.push(`exception : ${error.message}`);
+}
+
+document.getElementById('log').textContent = failures.length
+    ? failures.join('\n')
+    : `${checks} vérifications réussies`;
+document.title = failures.length ? 'FAIL' : 'PASS';
+</script>
+</body>
+</html>

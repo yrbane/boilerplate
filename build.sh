@@ -82,7 +82,8 @@ EOF
 
 # Ce que tout site doit publier (docs/frontend-checklist.md).
 for required in \
-    index.html 404.html mentions-legales.html confidentialite.html accessibilite.html \
+    index.html 404.html 500.html maintenance.html hors-ligne.html \
+    mentions-legales.html confidentialite.html accessibilite.html js/theme-init.js js/theme.js \
     sitemap.xml robots.txt .well-known/security.txt manifest.webmanifest \
     favicon.svg favicon.ico icons/apple-touch-icon.png icons/icon-192.png icons/icon-512.png \
     images/partage.png css/site.css \

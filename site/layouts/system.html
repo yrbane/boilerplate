@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<!-- Une page système est servie à n'importe quelle adresse : ses liens partent de la racine du site. -->
+<base href="{{ base_path }}">
+{{> head }}
+<meta name="robots" content="noindex">
+</head>
+<body>
+<!-- Ni navigation ni liens légaux : quand cette page s'affiche, le reste du site est injoignable. -->
+<header class="site-header">
+    <span class="site-brand">{{ name }}</span>
+</header>
+<main id="contenu" class="site-main">
+{{ content }}
+</main>
+<footer class="site-footer">
+    <p class="site-credits">{{ name }}</p>
+</footer>
+</body>
+</html>
