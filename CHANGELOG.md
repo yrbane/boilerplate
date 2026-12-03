@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 0.5.0 — 2026-12-03 · « Budgets et préproduction »
+
+- Budgets de poids contrôlés par `build.sh`, donc en CI : JavaScript ≤ 100 Ko compressé, page ≤ 1 Mo transféré (HTML, styles, scripts, polices ; images non comptées). Limites réglables par `BUDGET_JS` et `BUDGET_PAGE`.
+- `SITE_ENV=staging ./build.sh` construit une préproduction non indexée : `robots.txt` interdit tout et `sitemap.xml` n'est pas publié.
+
 ## 0.4.0 — 2026-12-03 · « Référencement »
 
 - Fil d'Ariane « Accueil / page » sur toutes les pages sauf l'accueil, visible et décrit en données structurées `BreadcrumbList`.

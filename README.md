@@ -1,7 +1,7 @@
 # Boilerplate de site
 
 Point de départ d'un site statique : rapide, accessible, sans traceur et sans aucune ressource tierce.
-Version 0.4.0.
+Version 0.5.0.
 
 Aucun outil ni paquet tiers : le site est construit par [`aurora`](https://github.com/yrbane/lunar-aurora),
 l'outil Rust (bibliothèque standard seule) du framework CSS Lunar Aurora, inclus en sous-module git.
@@ -72,8 +72,23 @@ Dans l'en-tête d'une page (`clé: valeur` entre deux lignes `---`) :
 - `aurora check` : liens et ancres cassés, ressources tierces, `lang`, `charset`, `viewport`,
   `<title>`, `alt` des images, identifiants en double.
 - La présence de chaque fichier que tout site doit publier.
+- Les budgets de poids : JavaScript ≤ 100 Ko compressé, page ≤ 1 Mo transféré. Le poids d'une page
+  compte son HTML, les feuilles de style et les scripts compressés, les deux jeux latins de la
+  police, et la police d'icônes si la page affiche une icône. **Les images ne sont pas comptées.**
+  `BUDGET_JS` et `BUDGET_PAGE` (en octets) changent les limites.
 - `PRODUCTION=1 ./build.sh` refuse en plus toute valeur d'exemple restante (`À REMPLIR`,
   `example.org`). **À utiliser pour toute mise en ligne.**
+
+## Environnements
+
+| Environnement | Commande | Particularité |
+|---|---|---|
+| Développement | `./build.sh` puis `aurora serve public` | valeurs d'exemple tolérées |
+| Préproduction | `SITE_ENV=staging ./build.sh` | `robots.txt` interdit tout, pas de `sitemap.xml` |
+| Production | `PRODUCTION=1 ./build.sh` | valeurs d'exemple refusées |
+
+`robots.txt` n'est qu'une consigne : une préproduction doit aussi être fermée par le serveur (mot
+de passe ou réseau privé).
 
 ## Référencement
 
@@ -184,8 +199,8 @@ Cette version en pose la base ; le reste est à venir et **n'est pas encore four
 - configuration pour d'autres serveurs qu'Apache (nginx, Caddy, hébergeurs statiques) ;
 - briques de formulaire, façade pour contenus embarqués, bandeau de consentement (inutile tant qu'il
   n'y a pas de traceur) ;
-- budgets de poids et contrôle des contrastes en CI ;
-- environnement de préproduction non indexé.
+- contrôle automatique des contrastes ;
+- poids des images dans le budget de page.
 
 Le site n'a pas été essayé dans un navigateur WebKit (Safari). L'accessibilité n'a fait l'objet
 d'aucun audit ni test au lecteur d'écran : la déclaration fournie
