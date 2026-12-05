@@ -1,7 +1,7 @@
 # Boilerplate de site
 
 Point de départ d'un site statique : rapide, accessible, sans traceur et sans aucune ressource tierce.
-Version 0.6.0.
+Version 0.6.1.
 
 Aucun outil ni paquet tiers : le site est construit par [`aurora`](https://github.com/yrbane/lunar-aurora),
 l'outil Rust (bibliothèque standard seule) du framework CSS Lunar Aurora, inclus en sous-module git.

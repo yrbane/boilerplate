@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 0.6.1 — 2026-12-05 · « Lunar Aurora 2.8.0 »
+
+- Lunar Aurora 2.8.0 : contrastes corrigés dans tous ses thèmes, au repos et au survol (lien survolé en thème sombre, texte atténué, badges).
+- Les liens du contenu emploient la couleur de texte `--la-primary-text` au lieu de `--la-primary`.
+
 ## 0.6.0 — 2026-12-03 · « Contrastes »
 
 - Banc d'essai `contrast` : mesure dans le navigateur le contraste de chaque texte de chaque page (plan du site et pages système), sous les thèmes clair et sombre, et exige le niveau AA des WCAG. Limites : état au repos seulement, texte seulement, et un texte sur image ou dégradé est refusé.

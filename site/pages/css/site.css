@@ -147,7 +147,7 @@ body {
 
     /* Les liens du texte restent soulignés : la couleur seule ne suffit pas. */
     & a:not([class]) {
-        color: var(--la-primary);
+        color: var(--la-primary-text);
         text-decoration: underline;
         text-underline-offset: 0.15em;
     }
